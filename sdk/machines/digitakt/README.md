@@ -35,8 +35,8 @@ Handlers use the C calling convention: arguments on the stack, d0–d1/a0–a1 f
 | --- | --- | --- |
 | `ev_tick` | the UI's 30 Hz compose check | `void f(ctrl)`; set `ctrl+0x20` to recompose |
 | `ev_draw` | after the OS draws the screen | `void f(bmp, ctrl)` |
-| `ev_key` | a key event | `int f(brain, KeyEvent*)`; nonzero takes it |
-| `ev_enc` | an encoder event | `int f(brain, EncoderEvent*)`; nonzero takes it |
+| `ev_key` | a key event | `int f(brain, KeyEvent*)`; nonzero takes it. The key is at +12 and its flags at +16; pressing an encoder is keys 40–47 for A–H |
+| `ev_enc` | an encoder event | `int f(brain, EncoderEvent*)`; nonzero takes it. The encoder is at +12, 1–8 for A–H and 9 for LEVEL/DATA, and the step at +16, 4 a detent at slow speed (digiemu, OS 1.54) |
 | `ev_settings` | building the SETTINGS menu | `void f(menu)`; add rows with `core_additem(menu, row)` |
 | `ev_render_in` / `ev_render_out` | entry and exit of the audio render | `void f(void)` |
 | `ev_render_voices` | in the render, after playback has written every track's block (Modwerk base; Machine Pages' event today) | `void f(int32_t *blocks)`; order 10–49 makes a track's sound, 50–89 changes it |
@@ -54,7 +54,7 @@ Claim named resources (a machine slot, a SETTINGS row, a SysEx id, a +Drive path
 
 ## Toolchain
 
-m68k-elf GCC and binutils for ColdFire, and elekloader's builder, which Modwerk runs in the browser for the launch ([vendor/elekloader](../../../vendor/elekloader/README.md)). Modwerk's own linker and OS writer build local images (`scripts/link-image.mjs`, above); its own core is frozen until work resumes. The core's contract is [core/interface.json](../../digitakt/core/interface.json), and `npm run modules:check` rejects modules that use anything it does not provide.
+m68k-elf GCC and binutils for ColdFire, and elekloader's builder, which Modwerk runs in the browser for the launch ([vendor/elekloader](../../../vendor/elekloader/README.md)). Modwerk's own linker and OS writer build local images (`scripts/link-image.mjs`, above); its own core is frozen until work resumes. The core's contract is [core/interface.json](../../digitakt/core/interface.json), and `npm run modules:check` rejects modules that use anything it does not provide. The core exports no C library: a struct assignment or an initialised local array makes GCC call `memcpy` or `memset`, and the link stops with "imports memcpy, which no given mod exports". Copy the fields, or set the array in a loop.
 
 ## Flash and recover
 
